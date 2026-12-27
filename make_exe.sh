@@ -17,7 +17,9 @@ get_workflow_runs(){ page=$1 repo=$2 workflow=$3
       _jq() {
        echo ${row} | base64 --decode | jq -r ${1}
       }
-      if [[ $(_jq '.path') = ".github/workflows/$workflow" ]]; then 
+      if [[ $(_jq '.path') = ".github/workflows/$workflow" ]] &&
+         [[ "$(_jq '.event')" = "push" ]] &&
+         [[ "$(_jq '.head_repository.full_name')" = "monero-project/${repo}" ]]; then
           TAG=$(_jq '.head_branch')
           echo $TAG
           is_v=${TAG:0:1}
